@@ -239,7 +239,7 @@ export const RenderElement = ({ element, index, parentId }) => {
         return (
           <GridRenderer 
             element={element} 
-            children={childrenElements}
+            childElements={childrenElements}
             dropRef={setDropRef}
             isOver={isOver}
             previewMode={previewMode}
