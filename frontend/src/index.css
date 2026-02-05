@@ -2,74 +2,138 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
 body {
     margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-family: 'JetBrains Mono', source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
+        /* Clean Notion-like Light Theme */
+        --background: 0 0% 98%;
+        --foreground: 220 15% 15%;
+        
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --card-foreground: 220 15% 15%;
+        
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
+        --popover-foreground: 220 15% 15%;
+        
+        /* Primary - Soft blue accent */
+        --primary: 217 91% 60%;
+        --primary-foreground: 0 0% 100%;
+        
+        /* Secondary - Light gray */
+        --secondary: 220 14% 96%;
+        --secondary-foreground: 220 15% 25%;
+        
+        /* Muted - Subtle backgrounds */
+        --muted: 220 14% 96%;
+        --muted-foreground: 220 10% 46%;
+        
+        /* Accent - Warm highlight */
+        --accent: 38 92% 50%;
+        --accent-foreground: 0 0% 100%;
+        
+        /* Success */
+        --success: 142 71% 45%;
+        --success-foreground: 0 0% 100%;
+        
+        /* Warning */
+        --warning: 38 92% 50%;
+        --warning-foreground: 0 0% 100%;
+        
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        
+        --border: 220 13% 91%;
+        --input: 220 13% 91%;
+        --ring: 217 91% 60%;
+        
+        /* Builder specific */
+        --canvas: 220 14% 96%;
+        --sidebar: 0 0% 100%;
+        --toolbar: 0 0% 100%;
+        --drop-zone: 217 91% 95%;
+        --drop-zone-active: 217 91% 90%;
+        --selection: 217 91% 60%;
+        --selection-light: 217 91% 95%;
+        
+        /* Shadows */
+        --shadow-sm: 0 1px 2px 0 hsl(220 15% 15% / 0.05);
+        --shadow-md: 0 4px 6px -1px hsl(220 15% 15% / 0.07), 0 2px 4px -2px hsl(220 15% 15% / 0.05);
+        --shadow-lg: 0 10px 15px -3px hsl(220 15% 15% / 0.08), 0 4px 6px -4px hsl(220 15% 15% / 0.05);
+        --shadow-xl: 0 20px 25px -5px hsl(220 15% 15% / 0.1), 0 8px 10px -6px hsl(220 15% 15% / 0.05);
+        
+        /* Component colors */
+        --component-button: 217 91% 60%;
+        --component-text: 220 15% 25%;
+        --component-input: 220 13% 91%;
+        --component-image: 142 71% 45%;
+        --component-divider: 220 10% 70%;
+        --component-container: 38 92% 50%;
+        --component-card: 280 65% 60%;
+        --component-flex: 160 84% 39%;
+        --component-grid: 339 90% 51%;
+        
         --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
+        
+        /* Chart colors */
+        --chart-1: 217 91% 60%;
+        --chart-2: 142 71% 45%;
+        --chart-3: 38 92% 50%;
         --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --chart-5: 339 90% 51%;
+    }
+    
+    .dark {
+        --background: 224 71% 4%;
+        --foreground: 213 31% 91%;
+        
+        --card: 224 71% 6%;
+        --card-foreground: 213 31% 91%;
+        
+        --popover: 224 71% 6%;
+        --popover-foreground: 213 31% 91%;
+        
+        --primary: 217 91% 60%;
+        --primary-foreground: 0 0% 100%;
+        
+        --secondary: 223 47% 11%;
+        --secondary-foreground: 213 31% 91%;
+        
+        --muted: 223 47% 11%;
+        --muted-foreground: 215 20% 65%;
+        
+        --accent: 38 92% 50%;
+        --accent-foreground: 0 0% 100%;
+        
+        --success: 142 71% 45%;
+        --success-foreground: 0 0% 100%;
+        
+        --destructive: 0 63% 31%;
+        --destructive-foreground: 213 31% 91%;
+        
+        --border: 216 34% 17%;
+        --input: 216 34% 17%;
+        --ring: 217 91% 60%;
+        
+        --canvas: 224 71% 6%;
+        --sidebar: 224 71% 4%;
+        --toolbar: 224 71% 6%;
+        --drop-zone: 217 50% 15%;
+        --drop-zone-active: 217 50% 20%;
+        --selection: 217 91% 60%;
+        --selection-light: 217 50% 20%;
     }
 }
 
@@ -80,6 +144,100 @@ code {
     body {
         @apply bg-background text-foreground;
     }
+}
+
+@layer utilities {
+    .scrollbar-thin {
+        scrollbar-width: thin;
+        scrollbar-color: hsl(var(--border)) transparent;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+        background-color: hsl(var(--border));
+        border-radius: 3px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background-color: hsl(var(--muted-foreground) / 0.5);
+    }
+}
+
+/* Drag and drop styles */
+.dragging {
+    opacity: 0.5;
+}
+
+.drop-indicator {
+    position: relative;
+}
+
+.drop-indicator::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px dashed hsl(var(--primary));
+    border-radius: var(--radius);
+    pointer-events: none;
+    background: hsl(var(--primary) / 0.05);
+}
+
+/* Canvas grid pattern */
+.canvas-grid {
+    background-image: 
+        linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Selection outline animation */
+@keyframes selection-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px hsl(var(--selection));
+    }
+    50% {
+        box-shadow: 0 0 0 3px hsl(var(--selection) / 0.7);
+    }
+}
+
+.selected-element {
+    animation: selection-pulse 1.5s ease-in-out infinite;
+}
+
+/* Code syntax theme */
+.code-preview {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Smooth transitions */
+.transition-smooth {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Responsive preview frames */
+.preview-desktop {
+    width: 100%;
+    max-width: 1200px;
+}
+
+.preview-tablet {
+    width: 768px;
+    max-width: 100%;
+}
+
+.preview-mobile {
+    width: 375px;
+    max-width: 100%;
 }
 
 @layer base {
