@@ -50,11 +50,11 @@ const BasicElementRenderer = ({ element }) => {
 };
 
 // Container renderer with children support
-const ContainerRenderer = ({ element, children, dropRef, isOver, previewMode }) => {
+const ContainerRenderer = ({ element, childElements, dropRef, isOver, previewMode }) => {
   const baseClasses = element.classes || '';
   
-  const containerContent = children && children.length > 0 ? (
-    children
+  const containerContent = childElements && childElements.length > 0 ? (
+    childElements
   ) : (
     !previewMode && (
       <div className="flex items-center justify-center min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
