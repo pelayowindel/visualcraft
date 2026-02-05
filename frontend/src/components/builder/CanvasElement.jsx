@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { cn } from '@/lib/utils';
 import { useBuilder } from '@/context/BuilderContext';
@@ -6,7 +6,8 @@ import { COMPONENT_DEFINITIONS, COMPONENT_TYPES } from '@/lib/builderTypes';
 import { GripVertical, Trash2, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export const CanvasElement = ({ element, index, parentId }) => {
+// Memoize to prevent unnecessary re-renders
+export const CanvasElement = memo(function CanvasElement({ element, index, parentId }) {
   const { selectedId, setSelectedId, deleteElement, duplicateElement, previewMode } = useBuilder();
   const isSelected = selectedId === element.id;
   const definition = COMPONENT_DEFINITIONS[element.type];
@@ -20,6 +21,7 @@ export const CanvasElement = ({ element, index, parentId }) => {
       parentId,
       index,
     },
+    disabled: previewMode,
   });
 
   const { setNodeRef: setDropRef, isOver } = useDroppable({
@@ -48,6 +50,27 @@ export const CanvasElement = ({ element, index, parentId }) => {
     duplicateElement(element.id);
   };
 
+  // Render children for container elements
+  const renderChildren = () => {
+    if (!element.children || element.children.length === 0) {
+      if (previewMode) return null;
+      return (
+        <div className="flex items-center justify-center min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
+          Drop elements here
+        </div>
+      );
+    }
+    
+    return element.children.map((child, idx) => (
+      <CanvasElement
+        key={child.id}
+        element={child}
+        index={idx}
+        parentId={element.id}
+      />
+    ));
+  };
+
   // Render the actual element content
   const renderContent = () => {
     const baseClasses = element.classes || '';
@@ -60,13 +83,10 @@ export const CanvasElement = ({ element, index, parentId }) => {
           </button>
         );
       
-      case COMPONENT_TYPES.TEXT:
+      case COMPONENT_TYPES.TEXT: {
         const Tag = element.props?.tag || 'p';
-        return (
-          <Tag className={baseClasses}>
-            {element.props?.text || 'Text block'}
-          </Tag>
-        );
+        return React.createElement(Tag, { className: baseClasses }, element.props?.text || 'Text block');
+      }
       
       case COMPONENT_TYPES.INPUT:
         return (
@@ -100,30 +120,16 @@ export const CanvasElement = ({ element, index, parentId }) => {
               isOver && !previewMode && 'ring-2 ring-primary ring-inset bg-primary/5'
             )}
           >
-            {element.children && element.children.length > 0 ? (
-              element.children.map((child, idx) => (
-                <CanvasElement
-                  key={child.id}
-                  element={child}
-                  index={idx}
-                  parentId={element.id}
-                />
-              ))
-            ) : (
-              !previewMode && (
-                <div className="flex items-center justify-center min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
-                  Drop elements here
-                </div>
-              )
-            )}
+            {renderChildren()}
           </div>
         );
       
-      case COMPONENT_TYPES.FLEX:
+      case COMPONENT_TYPES.FLEX: {
         const flexClasses = cn(
           baseClasses,
           element.props?.direction === 'col' && 'flex-col',
-          element.props?.direction === 'row' && 'flex-row',
+          element.props?.direction === 'row-reverse' && 'flex-row-reverse',
+          element.props?.direction === 'col-reverse' && 'flex-col-reverse',
           element.props?.justify && `justify-${element.props.justify}`,
           element.props?.align && `items-${element.props.align}`,
           element.props?.gap && `gap-${element.props.gap}`,
@@ -136,31 +142,20 @@ export const CanvasElement = ({ element, index, parentId }) => {
               isOver && !previewMode && 'ring-2 ring-primary ring-inset bg-primary/5'
             )}
           >
-            {element.children && element.children.length > 0 ? (
-              element.children.map((child, idx) => (
-                <CanvasElement
-                  key={child.id}
-                  element={child}
-                  index={idx}
-                  parentId={element.id}
-                />
-              ))
-            ) : (
-              !previewMode && (
-                <div className="flex items-center justify-center flex-1 min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
-                  Drop elements here
-                </div>
-              )
-            )}
+            {renderChildren()}
           </div>
         );
+      }
       
-      case COMPONENT_TYPES.GRID:
+      case COMPONENT_TYPES.GRID: {
         const gridClasses = cn(
           baseClasses,
           element.props?.columns && `grid-cols-${element.props.columns}`,
           element.props?.gap && `gap-${element.props.gap}`,
         );
+        
+        const hasChildren = element.children && element.children.length > 0;
+        
         return (
           <div 
             ref={setDropRef}
@@ -169,7 +164,7 @@ export const CanvasElement = ({ element, index, parentId }) => {
               isOver && !previewMode && 'ring-2 ring-primary ring-inset bg-primary/5'
             )}
           >
-            {element.children && element.children.length > 0 ? (
+            {hasChildren ? (
               element.children.map((child, idx) => (
                 <CanvasElement
                   key={child.id}
@@ -180,17 +175,16 @@ export const CanvasElement = ({ element, index, parentId }) => {
               ))
             ) : (
               !previewMode && (
-                <>
-                  {[...Array(parseInt(element.props?.columns || 2))].map((_, i) => (
-                    <div key={i} className="flex items-center justify-center min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
-                      Column {i + 1}
-                    </div>
-                  ))}
-                </>
+                Array.from({ length: parseInt(element.props?.columns || 2) }).map((_, i) => (
+                  <div key={i} className="flex items-center justify-center min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
+                    Column {i + 1}
+                  </div>
+                ))
               )
             )}
           </div>
         );
+      }
       
       default:
         return <div className={baseClasses}>Unknown component</div>;
@@ -249,4 +243,4 @@ export const CanvasElement = ({ element, index, parentId }) => {
       {renderContent()}
     </div>
   );
-};
+});
