@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { COMPONENT_DEFINITIONS } from '@/lib/builderTypes';
 
@@ -10,6 +10,63 @@ export const useBuilder = () => {
     throw new Error('useBuilder must be used within a BuilderProvider');
   }
   return context;
+};
+
+// Helper functions defined outside component
+const addToParentHelper = (elements, parentId, newElement, index) => {
+  return elements.map((el) => {
+    if (el.id === parentId) {
+      const newChildren = el.children ? [...el.children] : [];
+      if (index >= 0) {
+        newChildren.splice(index, 0, newElement);
+      } else {
+        newChildren.push(newElement);
+      }
+      return { ...el, children: newChildren };
+    }
+    if (el.children) {
+      return { ...el, children: addToParentHelper(el.children, parentId, newElement, index) };
+    }
+    return el;
+  });
+};
+
+const updateInTreeHelper = (elements, id, updates) => {
+  return elements.map((el) => {
+    if (el.id === id) {
+      return { ...el, ...updates };
+    }
+    if (el.children) {
+      return { ...el, children: updateInTreeHelper(el.children, id, updates) };
+    }
+    return el;
+  });
+};
+
+const removeFromTreeHelper = (elements, id) => {
+  return elements.filter((el) => {
+    if (el.id === id) return false;
+    if (el.children) {
+      return { ...el, children: removeFromTreeHelper(el.children, id) };
+    }
+    return true;
+  }).map((el) => {
+    if (el.children) {
+      return { ...el, children: removeFromTreeHelper(el.children, id) };
+    }
+    return el;
+  });
+};
+
+const findElementHelper = (elements, id) => {
+  for (const el of elements) {
+    if (el.id === id) return el;
+    if (el.children) {
+      const found = findElementHelper(el.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
 };
 
 export const BuilderProvider = ({ children }) => {
@@ -29,11 +86,13 @@ export const BuilderProvider = ({ children }) => {
 
   // Save to history
   const saveHistory = useCallback((newElements) => {
-    const newHistory = history.slice(0, historyIndex + 1);
-    newHistory.push(newElements);
-    setHistory(newHistory);
-    setHistoryIndex(newHistory.length - 1);
-  }, [history, historyIndex]);
+    setHistory((prevHistory) => {
+      const newHistory = prevHistory.slice(0, historyIndex + 1);
+      newHistory.push(newElements);
+      return newHistory;
+    });
+    setHistoryIndex((prev) => prev + 1);
+  }, [historyIndex]);
 
   // Create a new element from component type
   const createElement = useCallback((componentType, parentId = null) => {
@@ -59,10 +118,8 @@ export const BuilderProvider = ({ children }) => {
       let newElements;
       
       if (parentId) {
-        // Add to parent's children
-        newElements = addToParent(prev, parentId, newElement, index);
+        newElements = addToParentHelper(prev, parentId, newElement, index);
       } else {
-        // Add to root
         if (index >= 0) {
           newElements = [...prev.slice(0, index), newElement, ...prev.slice(index)];
         } else {
@@ -78,102 +135,46 @@ export const BuilderProvider = ({ children }) => {
     return newElement.id;
   }, [createElement, saveHistory]);
 
-  // Helper to add element to parent's children
-  const addToParent = (elements, parentId, newElement, index) => {
-    return elements.map((el) => {
-      if (el.id === parentId) {
-        const newChildren = el.children ? [...el.children] : [];
-        if (index >= 0) {
-          newChildren.splice(index, 0, newElement);
-        } else {
-          newChildren.push(newElement);
-        }
-        return { ...el, children: newChildren };
-      }
-      if (el.children) {
-        return { ...el, children: addToParent(el.children, parentId, newElement, index) };
-      }
-      return el;
-    });
-  };
-
   // Update element properties
   const updateElement = useCallback((id, updates) => {
     setElements((prev) => {
-      const newElements = updateInTree(prev, id, updates);
+      const newElements = updateInTreeHelper(prev, id, updates);
       saveHistory(newElements);
       return newElements;
     });
   }, [saveHistory]);
 
-  // Helper to update element in tree
-  const updateInTree = (elements, id, updates) => {
-    return elements.map((el) => {
-      if (el.id === id) {
-        return { ...el, ...updates };
-      }
-      if (el.children) {
-        return { ...el, children: updateInTree(el.children, id, updates) };
-      }
-      return el;
-    });
-  };
-
   // Delete element
   const deleteElement = useCallback((id) => {
     setElements((prev) => {
-      const newElements = removeFromTree(prev, id);
+      const newElements = removeFromTreeHelper(prev, id);
       saveHistory(newElements);
       return newElements;
     });
-    if (selectedId === id) {
-      setSelectedId(null);
-    }
-  }, [selectedId, saveHistory]);
-
-  // Helper to remove element from tree
-  const removeFromTree = (elements, id) => {
-    return elements.filter((el) => {
-      if (el.id === id) return false;
-      if (el.children) {
-        el.children = removeFromTree(el.children, id);
-      }
-      return true;
-    });
-  };
+    setSelectedId((prevSelected) => prevSelected === id ? null : prevSelected);
+  }, [saveHistory]);
 
   // Move element
   const moveElement = useCallback((sourceId, targetParentId, targetIndex) => {
     setElements((prev) => {
-      // Find and remove the source element
-      let sourceElement = null;
-      const findAndRemove = (elements) => {
-        return elements.filter((el) => {
-          if (el.id === sourceId) {
-            sourceElement = { ...el };
-            return false;
-          }
-          if (el.children) {
-            el.children = findAndRemove(el.children);
-          }
-          return true;
-        });
-      };
-
-      let newElements = findAndRemove([...prev].map(el => ({...el, children: el.children ? [...el.children] : undefined})));
-      
+      // Find the source element
+      const sourceElement = findElementHelper(prev, sourceId);
       if (!sourceElement) return prev;
 
-      // Add to new location
-      sourceElement.parentId = targetParentId;
+      // Remove from current location
+      let newElements = removeFromTreeHelper(prev, sourceId);
       
+      // Create updated element with new parent
+      const movedElement = { ...sourceElement, parentId: targetParentId };
+      
+      // Add to new location
       if (targetParentId) {
-        newElements = addToParent(newElements, targetParentId, sourceElement, targetIndex);
+        newElements = addToParentHelper(newElements, targetParentId, movedElement, targetIndex);
       } else {
         if (targetIndex >= 0) {
-          newElements = [...newElements.slice(0, targetIndex), sourceElement, ...newElements.slice(targetIndex)];
+          newElements = [...newElements.slice(0, targetIndex), movedElement, ...newElements.slice(targetIndex)];
         } else {
-          newElements.push(sourceElement);
+          newElements.push(movedElement);
         }
       }
 
@@ -184,70 +185,51 @@ export const BuilderProvider = ({ children }) => {
 
   // Duplicate element
   const duplicateElement = useCallback((id) => {
-    const findElement = (elements) => {
-      for (const el of elements) {
-        if (el.id === id) return el;
-        if (el.children) {
-          const found = findElement(el.children);
-          if (found) return found;
-        }
-      }
-      return null;
-    };
-
-    const element = findElement(elements);
-    if (!element) return;
-
-    const duplicateWithNewIds = (el) => ({
-      ...el,
-      id: uuidv4(),
-      children: el.children ? el.children.map(duplicateWithNewIds) : undefined,
-    });
-
-    const newElement = duplicateWithNewIds(element);
-
     setElements((prev) => {
+      const element = findElementHelper(prev, id);
+      if (!element) return prev;
+
+      const duplicateWithNewIds = (el) => ({
+        ...el,
+        id: uuidv4(),
+        children: el.children ? el.children.map(duplicateWithNewIds) : undefined,
+      });
+
+      const newElement = duplicateWithNewIds(element);
+
       let newElements;
       if (element.parentId) {
-        newElements = addToParent(prev, element.parentId, newElement, -1);
+        newElements = addToParentHelper(prev, element.parentId, newElement, -1);
       } else {
         newElements = [...prev, newElement];
       }
+      
       saveHistory(newElements);
+      setSelectedId(newElement.id);
       return newElements;
     });
-
-    setSelectedId(newElement.id);
-  }, [elements, saveHistory]);
+  }, [saveHistory]);
 
   // Find element by ID
   const findElement = useCallback((id) => {
-    const search = (elements) => {
-      for (const el of elements) {
-        if (el.id === id) return el;
-        if (el.children) {
-          const found = search(el.children);
-          if (found) return found;
-        }
-      }
-      return null;
-    };
-    return search(elements);
+    return findElementHelper(elements, id);
   }, [elements]);
 
   // Undo
   const undo = useCallback(() => {
     if (historyIndex > 0) {
-      setHistoryIndex(historyIndex - 1);
-      setElements(history[historyIndex - 1]);
+      const newIndex = historyIndex - 1;
+      setHistoryIndex(newIndex);
+      setElements(history[newIndex]);
     }
   }, [history, historyIndex]);
 
   // Redo
   const redo = useCallback(() => {
     if (historyIndex < history.length - 1) {
-      setHistoryIndex(historyIndex + 1);
-      setElements(history[historyIndex + 1]);
+      const newIndex = historyIndex + 1;
+      setHistoryIndex(newIndex);
+      setElements(history[newIndex]);
     }
   }, [history, historyIndex]);
 
@@ -258,7 +240,7 @@ export const BuilderProvider = ({ children }) => {
     saveHistory([]);
   }, [saveHistory]);
 
-  const value = {
+  const value = useMemo(() => ({
     elements,
     setElements,
     selectedId,
@@ -280,7 +262,24 @@ export const BuilderProvider = ({ children }) => {
     canUndo: historyIndex > 0,
     canRedo: historyIndex < history.length - 1,
     clearCanvas,
-  };
+  }), [
+    elements,
+    selectedId,
+    viewport,
+    showExport,
+    previewMode,
+    addElement,
+    updateElement,
+    deleteElement,
+    moveElement,
+    duplicateElement,
+    findElement,
+    undo,
+    redo,
+    historyIndex,
+    history.length,
+    clearCanvas,
+  ]);
 
   return (
     <BuilderContext.Provider value={value}>
