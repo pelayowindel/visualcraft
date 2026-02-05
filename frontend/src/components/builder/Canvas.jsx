@@ -2,9 +2,9 @@ import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { cn } from '@/lib/utils';
 import { useBuilder } from '@/context/BuilderContext';
-import { CanvasElement } from './CanvasElement';
 import { VIEWPORT_SIZES } from '@/lib/builderTypes';
 import { Monitor, Tablet, Smartphone, Layers } from 'lucide-react';
+import { RenderElement } from './RenderElement';
 
 const viewportIcons = {
   desktop: Monitor,
@@ -39,7 +39,6 @@ export const Canvas = () => {
   return (
     <div className="flex-1 bg-canvas overflow-auto p-8">
       <div className="flex flex-col items-center min-h-full">
-        {/* Viewport indicator */}
         {!previewMode && (
           <div className="flex items-center gap-2 mb-4 px-3 py-1.5 bg-card rounded-full border border-border shadow-sm">
             <ViewportIcon className="w-4 h-4 text-muted-foreground" />
@@ -49,7 +48,6 @@ export const Canvas = () => {
           </div>
         )}
 
-        {/* Canvas area */}
         <div
           ref={setNodeRef}
           onClick={handleCanvasClick}
@@ -65,7 +63,7 @@ export const Canvas = () => {
           ) : (
             <div className={cn('space-y-4', previewMode && 'p-6')}>
               {elements.map((element, index) => (
-                <CanvasElement
+                <RenderElement
                   key={element.id}
                   element={element}
                   index={index}
