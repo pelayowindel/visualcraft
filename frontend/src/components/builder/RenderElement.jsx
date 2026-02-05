@@ -113,7 +113,7 @@ const FlexRenderer = ({ element, childElements, dropRef, isOver, previewMode }) 
 };
 
 // Grid renderer
-const GridRenderer = ({ element, children, dropRef, isOver, previewMode }) => {
+const GridRenderer = ({ element, childElements, dropRef, isOver, previewMode }) => {
   const baseClasses = element.classes || '';
   const gridClasses = cn(
     baseClasses,
@@ -121,7 +121,7 @@ const GridRenderer = ({ element, children, dropRef, isOver, previewMode }) => {
     element.props?.gap && `gap-${element.props.gap}`,
   );
   
-  const hasChildren = children && children.length > 0;
+  const hasChildren = childElements && childElements.length > 0;
   
   return (
     <div 
