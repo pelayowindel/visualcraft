@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useBuilder } from '@/context/BuilderContext';
-import { COMPONENT_DEFINITIONS, TAILWIND_OPTIONS, COMPONENT_TYPES } from '@/lib/builderTypes';
+import { COMPONENT_DEFINITIONS, TAILWIND_OPTIONS, COMPONENT_TYPES, AVAILABLE_ICONS } from '@/lib/builderTypes';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { Settings, Paintbrush, Code, X, Plus, ChevronDown, ChevronRight } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
@@ -87,227 +88,475 @@ const PropsEditor = ({ element, updateElement }) => {
     });
   };
 
+  // Common text input component
+  const TextPropInput = ({ label, propKey, placeholder, multiline = false }) => (
+    <div className="space-y-2">
+      <Label className="text-xs">{label}</Label>
+      {multiline ? (
+        <Textarea
+          value={element.props?.[propKey] || ''}
+          onChange={(e) => handlePropChange(propKey, e.target.value)}
+          placeholder={placeholder}
+          rows={4}
+        />
+      ) : (
+        <Input
+          value={element.props?.[propKey] || ''}
+          onChange={(e) => handlePropChange(propKey, e.target.value)}
+          placeholder={placeholder}
+        />
+      )}
+    </div>
+  );
+
+  // Common select component
+  const SelectProp = ({ label, propKey, options, defaultValue }) => (
+    <div className="space-y-2">
+      <Label className="text-xs">{label}</Label>
+      <Select
+        value={element.props?.[propKey] || defaultValue}
+        onValueChange={(value) => handlePropChange(propKey, value)}
+      >
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(({ value, label }) => (
+            <SelectItem key={value} value={value}>{label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+
+  // Common switch component
+  const SwitchProp = ({ label, propKey, defaultValue = false }) => (
+    <div className="flex items-center justify-between">
+      <Label className="text-xs">{label}</Label>
+      <Switch
+        checked={element.props?.[propKey] ?? defaultValue}
+        onCheckedChange={(checked) => handlePropChange(propKey, checked)}
+      />
+    </div>
+  );
+
   switch (element.type) {
+    // ============ BASIC ============
     case COMPONENT_TYPES.BUTTON:
       return (
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-xs">Button Text</Label>
-            <Input
-              value={element.props?.text || ''}
-              onChange={(e) => handlePropChange('text', e.target.value)}
-              placeholder="Enter button text"
-            />
-          </div>
+          <TextPropInput label="Button Text" propKey="text" placeholder="Enter button text" />
         </div>
       );
 
     case COMPONENT_TYPES.TEXT:
       return (
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-xs">Text Content</Label>
-            <Textarea
-              value={element.props?.text || ''}
-              onChange={(e) => handlePropChange('text', e.target.value)}
-              placeholder="Enter text content"
-              rows={4}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">HTML Tag</Label>
-            <Select
-              value={element.props?.tag || 'p'}
-              onValueChange={(value) => handlePropChange('tag', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="p">Paragraph (p)</SelectItem>
-                <SelectItem value="h1">Heading 1 (h1)</SelectItem>
-                <SelectItem value="h2">Heading 2 (h2)</SelectItem>
-                <SelectItem value="h3">Heading 3 (h3)</SelectItem>
-                <SelectItem value="h4">Heading 4 (h4)</SelectItem>
-                <SelectItem value="span">Span</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <TextPropInput label="Text Content" propKey="text" placeholder="Enter text content" multiline />
+          <SelectProp
+            label="HTML Tag"
+            propKey="tag"
+            defaultValue="p"
+            options={[
+              { value: 'p', label: 'Paragraph (p)' },
+              { value: 'span', label: 'Span' },
+              { value: 'div', label: 'Div' },
+            ]}
+          />
         </div>
       );
 
     case COMPONENT_TYPES.INPUT:
       return (
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-xs">Placeholder</Label>
-            <Input
-              value={element.props?.placeholder || ''}
-              onChange={(e) => handlePropChange('placeholder', e.target.value)}
-              placeholder="Enter placeholder text"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Input Type</Label>
-            <Select
-              value={element.props?.inputType || 'text'}
-              onValueChange={(value) => handlePropChange('inputType', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="text">Text</SelectItem>
-                <SelectItem value="email">Email</SelectItem>
-                <SelectItem value="password">Password</SelectItem>
-                <SelectItem value="number">Number</SelectItem>
-                <SelectItem value="tel">Phone</SelectItem>
-                <SelectItem value="url">URL</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <TextPropInput label="Placeholder" propKey="placeholder" placeholder="Enter placeholder text" />
+          <SelectProp
+            label="Input Type"
+            propKey="inputType"
+            defaultValue="text"
+            options={[
+              { value: 'text', label: 'Text' },
+              { value: 'email', label: 'Email' },
+              { value: 'password', label: 'Password' },
+              { value: 'number', label: 'Number' },
+              { value: 'tel', label: 'Phone' },
+              { value: 'url', label: 'URL' },
+              { value: 'date', label: 'Date' },
+            ]}
+          />
         </div>
       );
 
     case COMPONENT_TYPES.IMAGE:
       return (
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-xs">Image URL</Label>
-            <Input
-              value={element.props?.src || ''}
-              onChange={(e) => handlePropChange('src', e.target.value)}
-              placeholder="https://example.com/image.jpg"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Alt Text</Label>
-            <Input
-              value={element.props?.alt || ''}
-              onChange={(e) => handlePropChange('alt', e.target.value)}
-              placeholder="Describe the image"
-            />
-          </div>
+          <TextPropInput label="Image URL" propKey="src" placeholder="https://example.com/image.jpg" />
+          <TextPropInput label="Alt Text" propKey="alt" placeholder="Describe the image" />
         </div>
       );
 
-    case COMPONENT_TYPES.FLEX:
+    case COMPONENT_TYPES.DIVIDER:
+      return (
+        <div className="text-sm text-muted-foreground text-center py-4">
+          No configurable props for divider
+        </div>
+      );
+
+    // ============ TYPOGRAPHY ============
+    case COMPONENT_TYPES.HEADING:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Heading Text" propKey="text" placeholder="Enter heading text" />
+          <SelectProp
+            label="Heading Level"
+            propKey="level"
+            defaultValue="h2"
+            options={[
+              { value: 'h1', label: 'H1 - Main Heading' },
+              { value: 'h2', label: 'H2 - Section Heading' },
+              { value: 'h3', label: 'H3 - Subsection' },
+              { value: 'h4', label: 'H4 - Small Heading' },
+              { value: 'h5', label: 'H5 - Minor Heading' },
+              { value: 'h6', label: 'H6 - Smallest' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.PARAGRAPH:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Paragraph Text" propKey="text" placeholder="Enter paragraph text" multiline />
+        </div>
+      );
+
+    case COMPONENT_TYPES.LINK:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Link Text" propKey="text" placeholder="Click here" />
+          <TextPropInput label="URL" propKey="href" placeholder="https://example.com" />
+          <SelectProp
+            label="Target"
+            propKey="target"
+            defaultValue="_self"
+            options={[
+              { value: '_self', label: 'Same Window' },
+              { value: '_blank', label: 'New Tab' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.BADGE:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Badge Text" propKey="text" placeholder="Badge" />
+        </div>
+      );
+
+    case COMPONENT_TYPES.CODE:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Code Content" propKey="text" placeholder="const x = 1;" multiline />
+        </div>
+      );
+
+    // ============ FORM ============
+    case COMPONENT_TYPES.TEXTAREA:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Placeholder" propKey="placeholder" placeholder="Enter placeholder" />
+          <SelectProp
+            label="Rows"
+            propKey="rows"
+            defaultValue="4"
+            options={[
+              { value: '2', label: '2 rows' },
+              { value: '3', label: '3 rows' },
+              { value: '4', label: '4 rows' },
+              { value: '6', label: '6 rows' },
+              { value: '8', label: '8 rows' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.CHECKBOX:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Label" propKey="label" placeholder="Check this option" />
+          <SwitchProp label="Default Checked" propKey="checked" />
+        </div>
+      );
+
+    case COMPONENT_TYPES.RADIO:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Label" propKey="label" placeholder="Option" />
+          <TextPropInput label="Group Name" propKey="name" placeholder="radio-group" />
+          <SwitchProp label="Default Checked" propKey="checked" />
+        </div>
+      );
+
+    case COMPONENT_TYPES.SELECT:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Placeholder" propKey="placeholder" placeholder="Select an option" />
+          <TextPropInput label="Options (comma separated)" propKey="options" placeholder="Option 1, Option 2, Option 3" />
+        </div>
+      );
+
+    case COMPONENT_TYPES.LABEL:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Label Text" propKey="text" placeholder="Label" />
+          <SwitchProp label="Required" propKey="required" />
+        </div>
+      );
+
+    // ============ MEDIA ============
+    case COMPONENT_TYPES.VIDEO:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Video URL" propKey="src" placeholder="https://example.com/video.mp4" />
+          <TextPropInput label="Poster Image" propKey="poster" placeholder="https://example.com/poster.jpg" />
+          <SwitchProp label="Show Controls" propKey="controls" defaultValue={true} />
+          <SwitchProp label="Autoplay" propKey="autoplay" />
+          <SwitchProp label="Loop" propKey="loop" />
+        </div>
+      );
+
+    case COMPONENT_TYPES.ICON:
       return (
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-xs">Direction</Label>
+            <Label className="text-xs">Icon Name</Label>
             <Select
-              value={element.props?.direction || 'row'}
-              onValueChange={(value) => handlePropChange('direction', value)}
+              value={element.props?.name || 'Star'}
+              onValueChange={(value) => handlePropChange('name', value)}
             >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="row">Row</SelectItem>
-                <SelectItem value="row-reverse">Row Reverse</SelectItem>
-                <SelectItem value="col">Column</SelectItem>
-                <SelectItem value="col-reverse">Column Reverse</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Justify Content</Label>
-            <Select
-              value={element.props?.justify || 'start'}
-              onValueChange={(value) => handlePropChange('justify', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="start">Start</SelectItem>
-                <SelectItem value="center">Center</SelectItem>
-                <SelectItem value="end">End</SelectItem>
-                <SelectItem value="between">Space Between</SelectItem>
-                <SelectItem value="around">Space Around</SelectItem>
-                <SelectItem value="evenly">Space Evenly</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Align Items</Label>
-            <Select
-              value={element.props?.align || 'start'}
-              onValueChange={(value) => handlePropChange('align', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="start">Start</SelectItem>
-                <SelectItem value="center">Center</SelectItem>
-                <SelectItem value="end">End</SelectItem>
-                <SelectItem value="baseline">Baseline</SelectItem>
-                <SelectItem value="stretch">Stretch</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Gap</Label>
-            <Select
-              value={element.props?.gap || '4'}
-              onValueChange={(value) => handlePropChange('gap', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {['0', '1', '2', '3', '4', '6', '8', '10', '12'].map((gap) => (
-                  <SelectItem key={gap} value={gap}>
-                    {gap === '0' ? 'None' : `${gap} (${parseInt(gap) * 4}px)`}
-                  </SelectItem>
+              <SelectContent className="max-h-[300px]">
+                {AVAILABLE_ICONS.map((icon) => (
+                  <SelectItem key={icon} value={icon}>{icon}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
+          <SelectProp
+            label="Size"
+            propKey="size"
+            defaultValue="24"
+            options={[
+              { value: '16', label: '16px - Small' },
+              { value: '20', label: '20px - Medium' },
+              { value: '24', label: '24px - Default' },
+              { value: '32', label: '32px - Large' },
+              { value: '48', label: '48px - XL' },
+              { value: '64', label: '64px - 2XL' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.AVATAR:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Image URL" propKey="src" placeholder="https://example.com/avatar.jpg" />
+          <TextPropInput label="Alt Text" propKey="alt" placeholder="User name" />
+          <TextPropInput label="Fallback Text" propKey="fallback" placeholder="JD" />
+          <SelectProp
+            label="Size"
+            propKey="size"
+            defaultValue="md"
+            options={[
+              { value: 'sm', label: 'Small (32px)' },
+              { value: 'md', label: 'Medium (48px)' },
+              { value: 'lg', label: 'Large (64px)' },
+              { value: 'xl', label: 'XL (96px)' },
+            ]}
+          />
+        </div>
+      );
+
+    // ============ LAYOUT ============
+    case COMPONENT_TYPES.FLEX:
+      return (
+        <div className="space-y-4">
+          <SelectProp
+            label="Direction"
+            propKey="direction"
+            defaultValue="row"
+            options={[
+              { value: 'row', label: 'Row' },
+              { value: 'row-reverse', label: 'Row Reverse' },
+              { value: 'col', label: 'Column' },
+              { value: 'col-reverse', label: 'Column Reverse' },
+            ]}
+          />
+          <SelectProp
+            label="Justify Content"
+            propKey="justify"
+            defaultValue="start"
+            options={[
+              { value: 'start', label: 'Start' },
+              { value: 'center', label: 'Center' },
+              { value: 'end', label: 'End' },
+              { value: 'between', label: 'Space Between' },
+              { value: 'around', label: 'Space Around' },
+              { value: 'evenly', label: 'Space Evenly' },
+            ]}
+          />
+          <SelectProp
+            label="Align Items"
+            propKey="align"
+            defaultValue="start"
+            options={[
+              { value: 'start', label: 'Start' },
+              { value: 'center', label: 'Center' },
+              { value: 'end', label: 'End' },
+              { value: 'baseline', label: 'Baseline' },
+              { value: 'stretch', label: 'Stretch' },
+            ]}
+          />
+          <SelectProp
+            label="Gap"
+            propKey="gap"
+            defaultValue="4"
+            options={[
+              { value: '0', label: 'None' },
+              { value: '1', label: '4px' },
+              { value: '2', label: '8px' },
+              { value: '4', label: '16px' },
+              { value: '6', label: '24px' },
+              { value: '8', label: '32px' },
+            ]}
+          />
         </div>
       );
 
     case COMPONENT_TYPES.GRID:
       return (
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-xs">Columns</Label>
-            <Select
-              value={element.props?.columns || '2'}
-              onValueChange={(value) => handlePropChange('columns', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {['1', '2', '3', '4', '5', '6', '12'].map((cols) => (
-                  <SelectItem key={cols} value={cols}>
-                    {cols} {cols === '1' ? 'Column' : 'Columns'}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Gap</Label>
-            <Select
-              value={element.props?.gap || '4'}
-              onValueChange={(value) => handlePropChange('gap', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {['0', '1', '2', '3', '4', '6', '8', '10', '12'].map((gap) => (
-                  <SelectItem key={gap} value={gap}>
-                    {gap === '0' ? 'None' : `${gap} (${parseInt(gap) * 4}px)`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <SelectProp
+            label="Columns"
+            propKey="columns"
+            defaultValue="2"
+            options={[
+              { value: '1', label: '1 Column' },
+              { value: '2', label: '2 Columns' },
+              { value: '3', label: '3 Columns' },
+              { value: '4', label: '4 Columns' },
+              { value: '5', label: '5 Columns' },
+              { value: '6', label: '6 Columns' },
+            ]}
+          />
+          <SelectProp
+            label="Gap"
+            propKey="gap"
+            defaultValue="4"
+            options={[
+              { value: '0', label: 'None' },
+              { value: '2', label: '8px' },
+              { value: '4', label: '16px' },
+              { value: '6', label: '24px' },
+              { value: '8', label: '32px' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.SPACER:
+      return (
+        <div className="space-y-4">
+          <SelectProp
+            label="Height"
+            propKey="size"
+            defaultValue="8"
+            options={[
+              { value: '2', label: '8px' },
+              { value: '4', label: '16px' },
+              { value: '6', label: '24px' },
+              { value: '8', label: '32px' },
+              { value: '12', label: '48px' },
+              { value: '16', label: '64px' },
+              { value: '24', label: '96px' },
+              { value: '32', label: '128px' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.SIDEBAR:
+      return (
+        <div className="space-y-4">
+          <SelectProp
+            label="Width"
+            propKey="width"
+            defaultValue="64"
+            options={[
+              { value: '48', label: '192px (w-48)' },
+              { value: '56', label: '224px (w-56)' },
+              { value: '64', label: '256px (w-64)' },
+              { value: '72', label: '288px (w-72)' },
+              { value: '80', label: '320px (w-80)' },
+            ]}
+          />
+        </div>
+      );
+
+    // ============ INTERACTIVE ============
+    case COMPONENT_TYPES.ACCORDION:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Title" propKey="title" placeholder="Accordion Title" />
+          <TextPropInput label="Content" propKey="content" placeholder="Accordion content..." multiline />
+          <SwitchProp label="Default Open" propKey="defaultOpen" />
+        </div>
+      );
+
+    case COMPONENT_TYPES.TABS:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Tab Labels (comma separated)" propKey="tabs" placeholder="Tab 1, Tab 2, Tab 3" />
+          <SelectProp
+            label="Default Active Tab"
+            propKey="activeTab"
+            defaultValue="0"
+            options={[
+              { value: '0', label: 'First Tab' },
+              { value: '1', label: 'Second Tab' },
+              { value: '2', label: 'Third Tab' },
+            ]}
+          />
+        </div>
+      );
+
+    case COMPONENT_TYPES.MODAL:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Trigger Button Text" propKey="triggerText" placeholder="Open Modal" />
+          <TextPropInput label="Modal Title" propKey="title" placeholder="Modal Title" />
+          <TextPropInput label="Modal Content" propKey="content" placeholder="Modal content..." multiline />
+        </div>
+      );
+
+    case COMPONENT_TYPES.TOOLTIP:
+      return (
+        <div className="space-y-4">
+          <TextPropInput label="Trigger Text" propKey="text" placeholder="Hover me" />
+          <TextPropInput label="Tooltip Text" propKey="tooltip" placeholder="Tooltip message" />
+          <SelectProp
+            label="Position"
+            propKey="position"
+            defaultValue="top"
+            options={[
+              { value: 'top', label: 'Top' },
+              { value: 'bottom', label: 'Bottom' },
+            ]}
+          />
         </div>
       );
 
@@ -336,11 +585,9 @@ const StyleEditor = ({ element, updateElement }) => {
   const toggleClass = (cls, category) => {
     let newClasses = [...currentClasses];
     
-    // Remove any existing class from the same category
     const categoryOptions = TAILWIND_OPTIONS[category] || [];
     newClasses = newClasses.filter((c) => !categoryOptions.includes(c));
     
-    // Add the new class if it's not the one being removed
     if (!hasClass(cls)) {
       newClasses.push(cls);
     }
