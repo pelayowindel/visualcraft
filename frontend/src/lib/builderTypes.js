@@ -6,15 +6,47 @@ export const COMPONENT_TYPES = {
   INPUT: 'input',
   IMAGE: 'image',
   DIVIDER: 'divider',
+  
+  // Typography
+  HEADING: 'heading',
+  PARAGRAPH: 'paragraph',
+  LINK: 'link',
+  BADGE: 'badge',
+  CODE: 'code',
+  
+  // Form Elements
+  TEXTAREA: 'textarea',
+  CHECKBOX: 'checkbox',
+  RADIO: 'radio',
+  SELECT: 'select',
+  LABEL: 'label',
+  
+  // Media
+  VIDEO: 'video',
+  ICON: 'icon',
+  AVATAR: 'avatar',
+  
   // Layout elements
   CONTAINER: 'container',
   CARD: 'card',
   FLEX: 'flex',
   GRID: 'grid',
+  SECTION: 'section',
+  HEADER: 'header',
+  FOOTER: 'footer',
+  SIDEBAR: 'sidebar',
+  SPACER: 'spacer',
+  
+  // Interactive
+  ACCORDION: 'accordion',
+  TABS: 'tabs',
+  MODAL: 'modal',
+  TOOLTIP: 'tooltip',
 };
 
 // Component definitions with default props
 export const COMPONENT_DEFINITIONS = {
+  // ============ BASIC ELEMENTS ============
   [COMPONENT_TYPES.BUTTON]: {
     type: COMPONENT_TYPES.BUTTON,
     label: 'Button',
@@ -26,7 +58,7 @@ export const COMPONENT_DEFINITIONS = {
       variant: 'default',
       size: 'default',
     },
-    defaultClasses: 'px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium',
+    defaultClasses: 'px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium cursor-pointer',
     canHaveChildren: false,
   },
   [COMPONENT_TYPES.TEXT]: {
@@ -74,10 +106,195 @@ export const COMPONENT_DEFINITIONS = {
     icon: 'Minus',
     category: 'basic',
     color: 'component-divider',
-    defaultProps: {},
+    defaultProps: {
+      orientation: 'horizontal',
+    },
     defaultClasses: 'w-full h-px bg-border my-4',
     canHaveChildren: false,
   },
+
+  // ============ TYPOGRAPHY ============
+  [COMPONENT_TYPES.HEADING]: {
+    type: COMPONENT_TYPES.HEADING,
+    label: 'Heading',
+    icon: 'Heading',
+    category: 'typography',
+    color: 'component-heading',
+    defaultProps: {
+      text: 'Heading',
+      level: 'h2',
+    },
+    defaultClasses: 'text-2xl font-bold text-foreground',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.PARAGRAPH]: {
+    type: COMPONENT_TYPES.PARAGRAPH,
+    label: 'Paragraph',
+    icon: 'AlignLeft',
+    category: 'typography',
+    color: 'component-text',
+    defaultProps: {
+      text: 'This is a paragraph of text. You can edit this content and style it using the properties panel.',
+    },
+    defaultClasses: 'text-base text-foreground leading-relaxed',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.LINK]: {
+    type: COMPONENT_TYPES.LINK,
+    label: 'Link',
+    icon: 'Link',
+    category: 'typography',
+    color: 'component-link',
+    defaultProps: {
+      text: 'Click here',
+      href: '#',
+      target: '_self',
+    },
+    defaultClasses: 'text-primary hover:underline cursor-pointer',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.BADGE]: {
+    type: COMPONENT_TYPES.BADGE,
+    label: 'Badge',
+    icon: 'Tag',
+    category: 'typography',
+    color: 'component-badge',
+    defaultProps: {
+      text: 'Badge',
+      variant: 'default',
+    },
+    defaultClasses: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary text-primary-foreground',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.CODE]: {
+    type: COMPONENT_TYPES.CODE,
+    label: 'Code',
+    icon: 'Code',
+    category: 'typography',
+    color: 'component-code',
+    defaultProps: {
+      text: 'const hello = "world";',
+      language: 'javascript',
+    },
+    defaultClasses: 'font-mono text-sm bg-muted px-2 py-1 rounded text-foreground',
+    canHaveChildren: false,
+  },
+
+  // ============ FORM ELEMENTS ============
+  [COMPONENT_TYPES.TEXTAREA]: {
+    type: COMPONENT_TYPES.TEXTAREA,
+    label: 'Textarea',
+    icon: 'FileText',
+    category: 'form',
+    color: 'component-input',
+    defaultProps: {
+      placeholder: 'Enter your message...',
+      rows: 4,
+    },
+    defaultClasses: 'w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-y',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.CHECKBOX]: {
+    type: COMPONENT_TYPES.CHECKBOX,
+    label: 'Checkbox',
+    icon: 'CheckSquare',
+    category: 'form',
+    color: 'component-checkbox',
+    defaultProps: {
+      label: 'Check this option',
+      checked: false,
+    },
+    defaultClasses: 'flex items-center gap-2',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.RADIO]: {
+    type: COMPONENT_TYPES.RADIO,
+    label: 'Radio',
+    icon: 'Circle',
+    category: 'form',
+    color: 'component-radio',
+    defaultProps: {
+      label: 'Option',
+      name: 'radio-group',
+      checked: false,
+    },
+    defaultClasses: 'flex items-center gap-2',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.SELECT]: {
+    type: COMPONENT_TYPES.SELECT,
+    label: 'Select',
+    icon: 'ChevronDown',
+    category: 'form',
+    color: 'component-select',
+    defaultProps: {
+      placeholder: 'Select an option',
+      options: 'Option 1, Option 2, Option 3',
+    },
+    defaultClasses: 'w-full px-3 py-2 border border-input rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.LABEL]: {
+    type: COMPONENT_TYPES.LABEL,
+    label: 'Label',
+    icon: 'Tag',
+    category: 'form',
+    color: 'component-label',
+    defaultProps: {
+      text: 'Label',
+      required: false,
+    },
+    defaultClasses: 'text-sm font-medium text-foreground',
+    canHaveChildren: false,
+  },
+
+  // ============ MEDIA ============
+  [COMPONENT_TYPES.VIDEO]: {
+    type: COMPONENT_TYPES.VIDEO,
+    label: 'Video',
+    icon: 'Video',
+    category: 'media',
+    color: 'component-video',
+    defaultProps: {
+      src: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      poster: '',
+      controls: true,
+      autoplay: false,
+      loop: false,
+    },
+    defaultClasses: 'w-full rounded-lg',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.ICON]: {
+    type: COMPONENT_TYPES.ICON,
+    label: 'Icon',
+    icon: 'Smile',
+    category: 'media',
+    color: 'component-icon',
+    defaultProps: {
+      name: 'Star',
+      size: '24',
+    },
+    defaultClasses: 'text-foreground',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.AVATAR]: {
+    type: COMPONENT_TYPES.AVATAR,
+    label: 'Avatar',
+    icon: 'User',
+    category: 'media',
+    color: 'component-avatar',
+    defaultProps: {
+      src: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
+      alt: 'Avatar',
+      fallback: 'JD',
+      size: 'md',
+    },
+    defaultClasses: 'rounded-full overflow-hidden',
+    canHaveChildren: false,
+  },
+
+  // ============ LAYOUT ============
   [COMPONENT_TYPES.CONTAINER]: {
     type: COMPONENT_TYPES.CONTAINER,
     label: 'Container',
@@ -126,6 +343,117 @@ export const COMPONENT_DEFINITIONS = {
     defaultClasses: 'grid grid-cols-2 gap-4 p-4 border border-dashed border-border rounded-lg min-h-[100px]',
     canHaveChildren: true,
   },
+  [COMPONENT_TYPES.SECTION]: {
+    type: COMPONENT_TYPES.SECTION,
+    label: 'Section',
+    icon: 'Rows',
+    category: 'layout',
+    color: 'component-section',
+    defaultProps: {},
+    defaultClasses: 'py-12 px-6 bg-background',
+    canHaveChildren: true,
+  },
+  [COMPONENT_TYPES.HEADER]: {
+    type: COMPONENT_TYPES.HEADER,
+    label: 'Header',
+    icon: 'PanelTop',
+    category: 'layout',
+    color: 'component-header',
+    defaultProps: {},
+    defaultClasses: 'w-full px-6 py-4 bg-card border-b border-border flex items-center justify-between',
+    canHaveChildren: true,
+  },
+  [COMPONENT_TYPES.FOOTER]: {
+    type: COMPONENT_TYPES.FOOTER,
+    label: 'Footer',
+    icon: 'PanelBottom',
+    category: 'layout',
+    color: 'component-footer',
+    defaultProps: {},
+    defaultClasses: 'w-full px-6 py-4 bg-card border-t border-border',
+    canHaveChildren: true,
+  },
+  [COMPONENT_TYPES.SIDEBAR]: {
+    type: COMPONENT_TYPES.SIDEBAR,
+    label: 'Sidebar',
+    icon: 'PanelLeft',
+    category: 'layout',
+    color: 'component-sidebar',
+    defaultProps: {
+      width: '64',
+    },
+    defaultClasses: 'w-64 h-full bg-card border-r border-border p-4 flex flex-col',
+    canHaveChildren: true,
+  },
+  [COMPONENT_TYPES.SPACER]: {
+    type: COMPONENT_TYPES.SPACER,
+    label: 'Spacer',
+    icon: 'MoveVertical',
+    category: 'layout',
+    color: 'component-spacer',
+    defaultProps: {
+      size: '8',
+    },
+    defaultClasses: 'h-8',
+    canHaveChildren: false,
+  },
+
+  // ============ INTERACTIVE ============
+  [COMPONENT_TYPES.ACCORDION]: {
+    type: COMPONENT_TYPES.ACCORDION,
+    label: 'Accordion',
+    icon: 'ChevronDown',
+    category: 'interactive',
+    color: 'component-accordion',
+    defaultProps: {
+      title: 'Accordion Title',
+      content: 'This is the accordion content. Click the header to expand or collapse.',
+      defaultOpen: false,
+    },
+    defaultClasses: 'w-full border border-border rounded-lg overflow-hidden',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.TABS]: {
+    type: COMPONENT_TYPES.TABS,
+    label: 'Tabs',
+    icon: 'LayoutList',
+    category: 'interactive',
+    color: 'component-tabs',
+    defaultProps: {
+      tabs: 'Tab 1, Tab 2, Tab 3',
+      activeTab: '0',
+    },
+    defaultClasses: 'w-full',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.MODAL]: {
+    type: COMPONENT_TYPES.MODAL,
+    label: 'Modal',
+    icon: 'Maximize2',
+    category: 'interactive',
+    color: 'component-modal',
+    defaultProps: {
+      triggerText: 'Open Modal',
+      title: 'Modal Title',
+      content: 'This is the modal content.',
+    },
+    defaultClasses: '',
+    canHaveChildren: false,
+  },
+  [COMPONENT_TYPES.TOOLTIP]: {
+    type: COMPONENT_TYPES.TOOLTIP,
+    label: 'Tooltip',
+    icon: 'MessageSquare',
+    category: 'interactive',
+    color: 'component-tooltip',
+    defaultProps: {
+      text: 'Hover me',
+      tooltip: 'This is a tooltip message',
+      position: 'top',
+    },
+    defaultClasses: 'inline-block',
+    canHaveChildren: false,
+  },
 };
 
 // Categories for grouping components
@@ -140,6 +468,34 @@ export const COMPONENT_CATEGORIES = {
       COMPONENT_TYPES.DIVIDER,
     ],
   },
+  typography: {
+    label: 'Typography',
+    components: [
+      COMPONENT_TYPES.HEADING,
+      COMPONENT_TYPES.PARAGRAPH,
+      COMPONENT_TYPES.LINK,
+      COMPONENT_TYPES.BADGE,
+      COMPONENT_TYPES.CODE,
+    ],
+  },
+  form: {
+    label: 'Form Elements',
+    components: [
+      COMPONENT_TYPES.TEXTAREA,
+      COMPONENT_TYPES.CHECKBOX,
+      COMPONENT_TYPES.RADIO,
+      COMPONENT_TYPES.SELECT,
+      COMPONENT_TYPES.LABEL,
+    ],
+  },
+  media: {
+    label: 'Media',
+    components: [
+      COMPONENT_TYPES.VIDEO,
+      COMPONENT_TYPES.ICON,
+      COMPONENT_TYPES.AVATAR,
+    ],
+  },
   layout: {
     label: 'Layout',
     components: [
@@ -147,6 +503,20 @@ export const COMPONENT_CATEGORIES = {
       COMPONENT_TYPES.CARD,
       COMPONENT_TYPES.FLEX,
       COMPONENT_TYPES.GRID,
+      COMPONENT_TYPES.SECTION,
+      COMPONENT_TYPES.HEADER,
+      COMPONENT_TYPES.FOOTER,
+      COMPONENT_TYPES.SIDEBAR,
+      COMPONENT_TYPES.SPACER,
+    ],
+  },
+  interactive: {
+    label: 'Interactive',
+    components: [
+      COMPONENT_TYPES.ACCORDION,
+      COMPONENT_TYPES.TABS,
+      COMPONENT_TYPES.MODAL,
+      COMPONENT_TYPES.TOOLTIP,
     ],
   },
 };
@@ -214,3 +584,13 @@ export const TAILWIND_OPTIONS = {
   gap: ['gap-0', 'gap-1', 'gap-2', 'gap-3', 'gap-4', 'gap-6', 'gap-8'],
   gridCols: ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-6', 'grid-cols-12'],
 };
+
+// Available icons for the Icon component
+export const AVAILABLE_ICONS = [
+  'Star', 'Heart', 'Home', 'User', 'Settings', 'Search', 'Mail', 'Phone', 'Calendar', 'Clock',
+  'Check', 'X', 'Plus', 'Minus', 'Edit', 'Trash', 'Download', 'Upload', 'Share', 'Copy',
+  'Eye', 'EyeOff', 'Lock', 'Unlock', 'Bell', 'BellOff', 'Bookmark', 'Flag', 'Award', 'Gift',
+  'ShoppingCart', 'CreditCard', 'Wallet', 'DollarSign', 'Percent', 'TrendingUp', 'TrendingDown',
+  'BarChart', 'PieChart', 'Activity', 'Zap', 'Sun', 'Moon', 'Cloud', 'CloudRain', 'Umbrella',
+  'Map', 'MapPin', 'Navigation', 'Compass', 'Globe', 'Plane', 'Car', 'Truck', 'Ship', 'Bike',
+];
