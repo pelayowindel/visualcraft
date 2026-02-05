@@ -77,7 +77,7 @@ const ContainerRenderer = ({ element, childElements, dropRef, isOver, previewMod
 };
 
 // Flex renderer
-const FlexRenderer = ({ element, children, dropRef, isOver, previewMode }) => {
+const FlexRenderer = ({ element, childElements, dropRef, isOver, previewMode }) => {
   const baseClasses = element.classes || '';
   const flexClasses = cn(
     baseClasses,
@@ -89,8 +89,8 @@ const FlexRenderer = ({ element, children, dropRef, isOver, previewMode }) => {
     element.props?.gap && `gap-${element.props.gap}`,
   );
   
-  const containerContent = children && children.length > 0 ? (
-    children
+  const containerContent = childElements && childElements.length > 0 ? (
+    childElements
   ) : (
     !previewMode && (
       <div className="flex items-center justify-center flex-1 min-h-[60px] text-xs text-muted-foreground border border-dashed border-border rounded">
