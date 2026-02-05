@@ -1895,8 +1895,8 @@ const babelMetadataPlugin = ({ types: t }) => {
       // Add metadata to native HTML elements (lowercase JSX)
       JSXOpeningElement(jsxPath, state) {
         // Skip processing for builder files to avoid infinite recursion
-        const filename = state.filename || state.file?.opts?.filename || '';
-        if (filename.includes('/builder/') || filename.includes('\\builder\\')) {
+        const currentFile = state.filename || state.file?.opts?.filename || '';
+        if (currentFile.includes('/builder/') || currentFile.includes('\\builder\\')) {
           return;
         }
         
