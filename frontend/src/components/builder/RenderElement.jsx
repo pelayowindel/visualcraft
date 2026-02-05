@@ -132,7 +132,7 @@ const GridRenderer = ({ element, childElements, dropRef, isOver, previewMode }) 
       )}
     >
       {hasChildren ? (
-        children
+        childElements
       ) : (
         !previewMode && (
           Array.from({ length: parseInt(element.props?.columns || 2) }).map((_, i) => (
