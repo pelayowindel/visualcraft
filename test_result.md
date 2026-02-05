@@ -208,17 +208,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Component Palette - Basic Elements"
-    - "Component Palette - Layout Elements"
     - "Drag and Drop Functionality"
-    - "Canvas Rendering and Selection"
-    - "Properties Panel"
-    - "Toolbar Features"
-    - "Code Export Modal"
-  stuck_tasks: []
-  test_all: true
-  test_priority: "high_first"
+  stuck_tasks:
+    - "Drag and Drop Functionality"
+  test_all: false
+  test_priority: "stuck_first"
 
 agent_communication:
     - agent: "testing"
-    - message: "Starting comprehensive testing of drag and drop UI builder. Will test all core features including component palette, drag/drop, properties panel, toolbar, and code export."
+    - message: "TESTING COMPLETE: Found critical issue with drag and drop functionality. All other features working correctly. The core drag/drop feature is completely non-functional - no DND Kit elements detected, no drag events firing, components cannot be moved to canvas. This breaks the primary functionality of the UI builder. All UI components, toolbar features, viewport switching, and preview mode work perfectly. Need main agent to investigate DND Kit integration and JavaScript bundle issues."
